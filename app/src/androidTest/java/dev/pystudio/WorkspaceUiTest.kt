@@ -67,18 +67,18 @@ class WorkspaceUiTest {
             find("Passed",25000)
             tap("Run test");find("Run all tests")
             scenario.onActivity{
-                project.resolve("index.html").writeText("<html><body><h1>PyDev preview verified</h1></body></html>")
+                project.resolve("index.html").writeText("<html><body><h1>PyDa preview verified</h1></body></html>")
                 studio.page=Page.Preview
             }
             tap("Start server")
             val until=SystemClock.elapsedRealtime()+16000
             var ready=false
             while(!ready && SystemClock.elapsedRealtime()<until){
-                ready=runCatching{java.net.URL("http://127.0.0.1:8000/").readText().contains("PyDev preview verified")}.getOrDefault(false)
+                ready=runCatching{java.net.URL("http://127.0.0.1:8000/").readText().contains("PyDa preview verified")}.getOrDefault(false)
                 if(!ready)SystemClock.sleep(150)
             }
             assertTrue("Python HTTP server did not start",ready)
-            tap("Open / reload");find("PyDev preview verified",18000)
+            tap("Open / reload");find("PyDa preview verified",18000)
             scenario.onActivity{studio.page=Page.GitHub}
             find("Sign in with token")
         }finally{

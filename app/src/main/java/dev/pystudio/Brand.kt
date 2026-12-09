@@ -19,8 +19,8 @@ import kotlinx.coroutines.delay
     LaunchedEffect(Unit){if(cold){reveal.animateTo(1f,tween(460));delay(120);visible=false}}
     if(!visible)content() else Box(Modifier.fillMaxSize().background(Color(0xff090e1b)),contentAlignment=Alignment.Center){
         Column(Modifier.graphicsLayer{alpha=reveal.value;scaleX=.86f+.14f*reveal.value;scaleY=scaleX},horizontalAlignment=Alignment.CenterHorizontally){
-            Image(painterResource(R.drawable.pydev_icon),null,Modifier.size(104.dp))
-            Text("PyDev",color=Color.White,fontSize=30.sp)
+            Image(painterResource(R.drawable.pyda_icon),null,Modifier.size(104.dp))
+            Text(androidx.compose.ui.res.stringResource(R.string.app_name),color=Color.White,fontSize=30.sp)
             Text("Python Development Anywhere",color=Color(0xffa5b6ca),fontSize=14.sp)
         }
     }

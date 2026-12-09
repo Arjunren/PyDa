@@ -147,7 +147,7 @@ val Page.icon: ImageVector get() = when(this) {
         ModalNavigationDrawer(drawerState=drawer,gesturesEnabled=drawer.isOpen,drawerContent={
             ModalDrawerSheet(Modifier.width(290.dp)) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
-                    Text("PyDev",fontSize=24.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(14.dp))
+                    Text(androidx.compose.ui.res.stringResource(R.string.app_name),fontSize=24.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(14.dp))
                     Page.entries.forEach { p ->
                         NavigationDrawerItem({Text(p.label)},s.page==p,{
                             s.page=p; scope.launch { drawer.close() }
@@ -163,7 +163,7 @@ val Page.icon: ImageVector get() = when(this) {
                         verticalAlignment=Alignment.CenterVertically) {
                         Action(Icons.Outlined.Menu,"Navigation"){scope.launch{drawer.open()}}
                         Column(Modifier.weight(1f)) {
-                            Text(if(s.page==Page.Home)"PyDev" else s.page.label,fontSize=19.sp,
+                            Text(if(s.page==Page.Home)androidx.compose.ui.res.stringResource(R.string.app_name) else s.page.label,fontSize=19.sp,
                                 fontWeight=FontWeight.Bold,maxLines=1)
                             Text(s.root.name,color=colors.onSurfaceVariant,fontSize=12.sp,maxLines=1)
                         }

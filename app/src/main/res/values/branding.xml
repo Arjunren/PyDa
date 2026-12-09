@@ -1,1 +1,1 @@
-<resources><color name="icon_bg">#090E1B</color></resources>
+<resources><string name="app_name">PyDa</string><color name="icon_bg">#090E1B</color><item type="mipmap" name="pyda">@mipmap/pydev</item><item type="drawable" name="pyda_icon">@drawable/pydev_icon</item></resources>

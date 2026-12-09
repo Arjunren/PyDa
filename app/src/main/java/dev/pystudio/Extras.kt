@@ -91,8 +91,8 @@ import java.net.URI
     }
     if(response.isNotEmpty())SelectionContainer{Text(response.take(18000),fontFamily=mono,fontSize=13.sp)}
     Label("Editor extensions")
-    Hint("Put trusted Python scripts in .pystudio/extensions. Run one to pass the active file path as sys.argv[1]. Extensions have the same permissions as your scripts.")
-    root.resolve(".pystudio/extensions").entries().filter{it.extension=="py"}.forEach{script->
+    Hint("Put trusted Python scripts in .pyda/extensions. Run one to pass the active file path as sys.argv[1]. Extensions have the same permissions as your scripts.")
+    listOf(".pyda/extensions",".pystudio/extensions").flatMap { root.resolve(it).entries() }.filter{it.extension=="py"}.forEach{script->
         Tile(Icons.Outlined.Extension,script.name){
             val file=s.active?.file?.relativeTo(root)?.path.orEmpty()
             s.confirm("Run ${script.name} on $file?"){

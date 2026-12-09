@@ -135,7 +135,7 @@ class Studio(val app: Application) : AndroidViewModel(app) {
     val store = ProjectStore(app.filesDir.resolve("projects"))
     var root by mutableStateOf(store.base.entries().firstOrNull { it.name == prefs.getString("project","") }
         ?: store.base.entries().firstOrNull { it.isDirectory }
-        ?: store.create("Workspace", "print(\"Hello from PyDev!\")\n"))
+        ?: store.create("Workspace", "print(\"Hello from PyDa!\")\n"))
     var folder by mutableStateOf(root)
     var page by mutableStateOf(Page.Home)
     var revision by mutableIntStateOf(0)

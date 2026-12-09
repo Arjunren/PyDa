@@ -12,7 +12,7 @@ import database
 import sqlite3
 
 
-class PyDev(unittest.TestCase):
+class PyDa(unittest.TestCase):
     def test_actions(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

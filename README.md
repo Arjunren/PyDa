@@ -1,18 +1,18 @@
-# PyDev — Python Development Anywhere
+# PyDa — Python Development Anywhere
 
-[Download the Android APK](https://github.com/Arjunren/PyDev/releases/latest) · [Arjunrenvon on GitHub](https://github.com/Arjunren) · [MIT license](LICENSE)
+[PyDa website](https://arjunren.github.io/PyDev/) · [Download the Android APK](https://github.com/Arjunren/PyDev/releases/latest) · [Arjunrenvon on GitHub](https://github.com/Arjunren) · [MIT license](LICENSE)
 
-PyDev is a native mobile Python IDE. The editor, terminals, packages that have already been installed, Git history and SQLite manager work offline. The Android application includes CPython 3.14, autopep8 and SQLite in the APK.
+PyDa is a native mobile Python IDE. The editor, terminals, packages that have already been installed, Git history and SQLite manager work offline. The Android application includes CPython 3.14, autopep8 and SQLite in the APK.
 
 ## First run
 
-1. Install the debug APK on a 64-bit ARM or x86-64 device running Android 8.0 or newer.
+1. Open the latest release, expand **Assets**, and install the PyDa APK on a 64-bit ARM or x86-64 device running Android 8.0 or newer. Existing 0.2.0 users can install it as an update.
 2. Select **Open workspace** on the dashboard, or use **New project** and choose a template. The SQLite template creates a real database when run.
 3. Open a Python file and press the green **Run** button. Output appears below the editor. Drag the separator to resize the terminal.
 4. Open **Data**, refresh, then select the database and table. Tap a column heading to sort or the pencil on a row to edit. The SQL tab executes one statement at a time. Transfer handles SQL files, CSV and backup copies.
 5. Use **Projects** to import a folder through Android's system picker. Imports create private working copies. Export a ZIP to take your work off the device. Source ZIP exports omit installed dependencies, interpreter caches and Git metadata. A SQLite backup captures a consistent snapshot of an active database.
 
-## Project tools in 0.2.0
+## Project tools
 
 Open the navigation drawer to access the following screens.
 

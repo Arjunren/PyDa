@@ -29,7 +29,7 @@ import java.io.File
     Block {
         Text("Python for ${s.root.name}",Modifier.padding(14.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal=14.dp),horizontalArrangement=Arrangement.SpaceBetween) {
-            Column(Modifier.weight(1f)) { Text(s.runtime); Hint("Included with PyDev") }
+            Column(Modifier.weight(1f)) { Text(s.runtime); Hint("Included with PyDa") }
             RadioButton(current.isEmpty(),{change(null)})
         }
         for (spec in store.catalog) {
