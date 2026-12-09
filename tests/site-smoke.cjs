@@ -15,6 +15,8 @@ const repo = "https://github.com/Arjunren/PyDev";
       const errors = [];
       page.on("pageerror", e => errors.push(String(e)));
       await page.goto(site);
+      await page.locator(".site-splash").waitFor({state:"visible"});
+      await page.locator(".site-splash").waitFor({state:"hidden",timeout:3500});
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.title(),"PyDa — Python Development Anywhere");
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -62,6 +64,7 @@ const repo = "https://github.com/Arjunren/PyDev";
       }
       await page.emulateMedia({reducedMotion:"reduce"});
       await page.goto(site);
+      assert.equal(await page.locator(".site-splash").isVisible(),false);
       assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),"auto");
       assert.equal(await page.locator(".waiting").count(),0);
       assert.deepEqual(errors,[]);
