@@ -42,7 +42,8 @@ const repo = "https://github.com/Arjunren/PyDev";
         await page.waitForFunction(k=>{const im=document.querySelector("#view-image");return im.src.endsWith(k+".webp") && im.complete && im.naturalWidth>0;},key);
         assert((await page.locator("#full-image").getAttribute("href")).endsWith(key+".webp"));
       }
-      const outgoing=await page.locator('a[href^="https://"]').evaluateAll(a=>a.map(x=>x.href));
+      const outgoing=await page.locator('a[href^="https://"]').evaluateAll(links=>
+        links.map(link=>new URL(link.href)).filter(url=>url.origin!==location.origin).map(url=>url.href));
       assert(outgoing.every(h=>h===repo || h===latest));
       assert.equal(outgoing.filter(h=>h===latest).length,4);
       // Intercept only external navigation. The release URL is also checked over HTTPS during publication.

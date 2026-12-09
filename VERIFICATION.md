@@ -4,7 +4,7 @@
 
 The offline Gradle release build and Android 15 x86-64 emulator instrumentation completed successfully (11 tests). The signed release APK installed over the existing instrumented app and cold-launched successfully. Android build tools verified APK alignment, the PyDa label, version code 3, ARM64 and x86-64 libraries, and the same SHA-256 signing certificate as the published 0.2.0 APK.
 
-The landing page was exercised in Chromium at 360 × 800, 768 × 1024 and 1440 × 960. Checks covered navigation, overflow, all release links, the three application screenshots, scroll-triggered reveals and reduced-motion preferences.
+The local and deployed landing pages were exercised in Chromium at 360 × 800, 768 × 1024 and 1440 × 960. Checks covered navigation, overflow, all release links, the three application screenshots, scroll-triggered reveals and reduced-motion preferences. Anonymous downloads of the published APK, source archive and checksum file matched the local artifacts byte for byte by SHA-256. The latest-release URL resolved to v0.3.0 and v0.2.0 remained available.
 
 ## Version 0.2.0
 
