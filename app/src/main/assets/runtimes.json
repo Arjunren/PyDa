@@ -1,0 +1,65 @@
+[
+  {
+    "minApi": 26,
+    "release": "3.11.17-0",
+    "files": {
+      "x86_64": {
+        "bytes": 7212185,
+        "name": "target-3.11.17-0-x86_64.zip",
+        "sha256": "a479a9c74ca9e900f30b6089ffd23a10d74fe7a9f427d967bceddf8f3fe206f1"
+      },
+      "arm64-v8a": {
+        "bytes": 6992518,
+        "name": "target-3.11.17-0-arm64-v8a.zip",
+        "sha256": "399b58d04898f2c7d5f0044e141bdf3818552e538e5f36d06d7fe0bebc298582"
+      },
+      "stdlib-pyc": {
+        "bytes": 4833553,
+        "name": "target-3.11.17-0-stdlib-pyc.zip",
+        "sha256": "5b853d5631b8f482f4f181af3d7b8162c17f440da5eafc5e1f64b23faf53f773"
+      }
+    }
+  },
+  {
+    "minApi": 26,
+    "release": "3.12.15-0",
+    "files": {
+      "x86_64": {
+        "bytes": 7619831,
+        "name": "target-3.12.15-0-x86_64.zip",
+        "sha256": "83a977b2b4b1bdb9c8a5a65571bf0ff865777ec8cfcc593de6696a6aaf859a60"
+      },
+      "arm64-v8a": {
+        "bytes": 7376620,
+        "name": "target-3.12.15-0-arm64-v8a.zip",
+        "sha256": "bcc3cb4edcff25c8c3103cf45ea35b66ef0a728bb2b3e7731d3c045093ff6d39"
+      },
+      "stdlib-pyc": {
+        "bytes": 4334340,
+        "name": "target-3.12.15-0-stdlib-pyc.zip",
+        "sha256": "3d2c518265718355b4ddbb7bb7a0fced519699c3184501185d2ed3150c3e9b06"
+      }
+    }
+  },
+  {
+    "minApi": 26,
+    "release": "3.13.16-0",
+    "files": {
+      "x86_64": {
+        "bytes": 7541472,
+        "name": "target-3.13.16-0-x86_64.zip",
+        "sha256": "77a6a3325aff0a171c36c11c8c3b2204a53783a3d42c29cff10a5ddecee5bfb6"
+      },
+      "arm64-v8a": {
+        "bytes": 7309656,
+        "name": "target-3.13.16-0-arm64-v8a.zip",
+        "sha256": "fae8cfd4d3910b6f978b22279fe820c0c6ba49d0ea20f7b106aa6130f1c8f355"
+      },
+      "stdlib-pyc": {
+        "bytes": 4334436,
+        "name": "target-3.13.16-0-stdlib-pyc.zip",
+        "sha256": "170942687a810350589202a65b4ee3b4b4c6344c5ddd750cdef35ab6cb727066"
+      }
+    }
+  }
+]
