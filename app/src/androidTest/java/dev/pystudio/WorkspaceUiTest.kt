@@ -45,6 +45,40 @@ class WorkspaceUiTest {
         throw AssertionError("Cannot activate $label")
     }
 
+    @Test fun welcomeAndUpdateReminderSurviveRelaunch() {
+        val context=instrumentation.targetContext
+        val prefs=context.getSharedPreferences("studio",0)
+        val updates=context.getSharedPreferences("release-alerts",0)
+        val theme=prefs.getBoolean("dark",true)
+        val indent=prefs.getString("indent","    ")
+        val welcome=prefs.getBoolean("welcomeComplete",true)
+        val now=System.currentTimeMillis()
+        prefs.edit().putBoolean("welcomeComplete",false).commit()
+        // A cached stable release exercises the same UI while the device is offline.
+        updates.edit().clear().putString("latest","v9.0.0").putLong("checked",now).commit()
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                find("Welcome to PyDa")
+                tap("Light");tap("2 spaces");tap("Open workspace")
+                find("PyDa 9.0.0 is available")
+                tap("Remind me later")
+            }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity {
+                    val studio=ViewModelProvider(it)[Studio::class.java]
+                    assertTrue(!studio.welcome && !studio.dark && studio.indent=="  ")
+                }
+                val releases=ReleaseUpdates(context)
+                assertTrue(releases.available(now+1000,"0.4.0")==null)
+                assertTrue(releases.available(now+CHECK_INTERVAL+60000,"0.4.0")=="v9.0.0")
+                assertTrue(releases.available(now+CHECK_INTERVAL+60000,"9.0.0")==null)
+            }
+        } finally {
+            prefs.edit().putBoolean("welcomeComplete",welcome).putBoolean("dark",theme).putString("indent",indent).commit()
+            updates.edit().clear().commit()
+        }
+    }
+
     @Test fun projectToolsAndLoopbackPreview() {
         val scenario=ActivityScenario.launch(MainActivity::class.java)
         lateinit var studio:Studio
@@ -53,6 +87,7 @@ class WorkspaceUiTest {
         try{
             scenario.onActivity{
                 studio=ViewModelProvider(it)[Studio::class.java]
+                studio.welcome=false
                 original=studio.root
                 project=studio.store.create("Tools-"+System.nanoTime(),"print('before')\n")
                 studio.select(project)
@@ -94,6 +129,7 @@ class WorkspaceUiTest {
         try {
             scenario.onActivity { activity ->
                 val studio=ViewModelProvider(activity)[Studio::class.java]
+                studio.welcome=false
                 previous=studio.root
                 project=studio.store.create("UITest-"+System.nanoTime(),
                     "import sqlite3\n\nwith sqlite3.connect('records.db') as con:\n    con.execute('create table records(name text)')\n    con.execute(\"insert into records values ('offline record')\")\nprint('committed')\n")
@@ -107,7 +143,6 @@ class WorkspaceUiTest {
             val wide=instrumentation.targetContext.resources.configuration.screenWidthDp>=740
             tap(if(wide)"Databases" else "Data")
             tap("records.db")
-            tap("records")
             find("offline record")
             tap("Schema")
             find("Column")

@@ -5,6 +5,13 @@ import org.junit.Test
 import java.nio.file.Files
 
 class StudioTest {
+    @Test fun onlyNewerStableReleaseTagsTriggerUpdates() {
+        assertTrue(newerRelease("v0.10.0","0.4.0"))
+        assertTrue(newerRelease("1.0.0","0.99.99"))
+        for(tag in listOf("v0.4.0","v0.3.5","v1.0.0-rc1","draft","v999999999999.0.0")) {
+            assertFalse(tag,newerRelease(tag,"0.4.0"))
+        }
+    }
     @Test fun blocks() {
         for (unit in listOf("  ","    ","        ","\t")) {
             assertEquals(unit,indentation("if True:",unit))

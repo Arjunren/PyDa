@@ -5,8 +5,8 @@ const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 const fs = require("node:fs");
 const site = process.env.SITE_URL || pathToFileURL(path.resolve("index.html")).href;
-const latest = "https://github.com/Arjunren/PyDev/releases/latest";
-const repo = "https://github.com/Arjunren/PyDev";
+const latest = "https://github.com/Arjunren/PyDa/releases/latest";
+const repo = "https://github.com/Arjunren/PyDa";
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE, headless:true});
   try {
@@ -27,7 +27,7 @@ const repo = "https://github.com/Arjunren/PyDev";
       }
       assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),"smooth");
       assert.equal(await page.locator("#updates dt").count(),4);
-      assert.match(await page.locator("#updates").innerText(),/Development preview/i);
+      assert.match(await page.locator("#updates").innerText(),/Version 0\.4\.0/i);
       assert.equal(await page.getByText("Online",{exact:true}).count(),0);
       const updateQuestion=page.locator("details").filter({hasText:"How do updates work"});
       await updateQuestion.locator("summary").click();
@@ -56,11 +56,11 @@ const repo = "https://github.com/Arjunren/PyDev";
       assert.equal(outgoing.filter(h=>h===latest).length,4);
       // Intercept only external navigation. The release URL is also checked over HTTPS during publication.
       await page.route("https://github.com/**",route=>route.fulfill({body:"Destination reached"}));
-      for (const selector of [".nav-download",".actions .primary",".download .button","footer a[href$='/latest']","footer a[href$='/PyDev']"]) {
+      for (const selector of [".nav-download",".actions .primary",".download .button","footer a[href$='/latest']","footer a[href$='/PyDa']"]) {
         await page.goto(site);
         if(selector===".nav-download" && width<=680) await page.locator(".menu").click();
         await page.locator(selector).click();
-        assert.equal(page.url(),selector.endsWith("/PyDev']")?repo:latest);
+        assert.equal(page.url(),selector.endsWith("/PyDa']")?repo:latest);
       }
       await page.emulateMedia({reducedMotion:"reduce"});
       await page.goto(site);

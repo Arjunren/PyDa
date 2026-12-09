@@ -39,37 +39,50 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
     val imported=importFile(s,root){
         if(it.isDb())s.db=it else s.message="Imported ${it.name}. Use .db or .sqlite for databases."
     }
-    var databases by remember{mutableStateOf(listOf<File>())}
+    var databases by remember(root){mutableStateOf<List<File>?>(null)}
     LaunchedEffect(root,s.revision,db){
-        databases=withContext(Dispatchers.IO){root.scan().filter{it.isDb()}.toList()}
+        databases=withContext(Dispatchers.IO){root.scan().filter{it.isDb()}.sortedBy{it.relativeTo(root).path}.toList()}
+    }
+    fun createDatabase() {
+        s.ask("New SQLite database","app.db"){name ->
+            val file=root.fresh(name)
+            require(file.isDb()){"Use .sqlite or .db"}
+            s.work({s.query(file,JSONObject().put("action","sql").put("sql","PRAGMA user_version=1"))}){
+                s.db=file;s.revision++
+            }
+        }
     }
     Column(Modifier.fillMaxSize()) {
-        Strip {
-            TextButton({s.db=null}){Text("Local SQLite")}
-            Action(Icons.Outlined.Add,"Create database"){
-                s.ask("New SQLite database","app.db"){
-                    val f=root.fresh(it)
-                    require(f.isDb()){"Use .sqlite or .db"}
-                    s.work({s.query(f,JSONObject().put("action","sql").put("sql","PRAGMA user_version=1"))}){
-                        s.db=f;s.revision++
-                    }
-                }
-            }
-            Action(Icons.Outlined.FileOpen,"Import or restore database",imported)
-            Action(Icons.Outlined.Refresh,"Refresh databases"){s.revision++}
-            TextButton({s.page=Page.Cloud}){Text("Cloud ↗")}
-            TextButton({s.page=Page.Relations}){Text("Relationships")}
-        }
         if(db==null) {
             LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                item{Label("Project databases · ${databases.size}")}
-                if(databases.isEmpty())item {Hint("Create a database with +, import a SQLite backup, or run a Python script that opens a .db file.")}
-                items(databases){f->Block{
+                item {
+                    Text("SQLite workspace",style=MaterialTheme.typography.headlineSmall)
+                    Hint("Manage databases stored in ${root.name}. Your Python scripts use these same files.")
+                }
+                item { Block {
+                    Tile(Icons.Outlined.Add,"Create database","Start with an empty SQLite file",onClick=::createDatabase)
+                    HorizontalDivider()
+                    Tile(Icons.Outlined.FileOpen,"Open database","Copy a database or backup from your device",onClick=imported)
+                } }
+                item { Row(verticalAlignment=Alignment.CenterVertically) {
+                    Label("Project databases"); Spacer(Modifier.weight(1f))
+                    Action(Icons.Outlined.Refresh,"Refresh databases"){s.revision++}
+                } }
+                if(databases==null)item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                else if(databases.isNullOrEmpty())item {Text("No databases yet"); Hint("Create one above or run a Python script that saves a .db file here.")}
+                items(databases.orEmpty(),key={it.path}){f->Block{
                     Tile(Page.Data.icon,f.relativeTo(root).path,android.text.format.Formatter.formatShortFileSize(s.app,f.length())){s.db=f}
                 }}
-                item{Hint("Rename or delete database files from Projects after closing connections. Import creates a new copy.")}
+                item{Tile(Page.Cloud.icon,"Cloud connections","Open your remote databases"){s.page=Page.Cloud}}
             }
-        } else key(db){Database(s,db)}
+        } else key(db){
+            Strip {
+                TextButton({s.db=null}){Text("‹ Databases")}
+                Action(Icons.Outlined.Refresh,"Refresh database"){s.revision++}
+                TextButton({s.page=Page.Relations}){Text("Relationships")}
+            }
+            Database(s,db)
+        }
     }
 }
 
@@ -77,6 +90,7 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
     var info by remember {mutableStateOf(JSONObject())}
     var table by remember {mutableStateOf("")}
     var mode by remember {mutableStateOf("Tables")}
+    var firstLoad by remember {mutableStateOf(true)}
     var search by remember {mutableStateOf("")}
     var sort by remember {mutableStateOf("")}
     var desc by remember {mutableStateOf(false)}
@@ -91,6 +105,11 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
     var running by remember {mutableStateOf(false)}
     val clipboard=LocalClipboardManager.current
     val tables=info.optJSONArray("tables")?.strings().orEmpty()
+    var chooseTable by remember { mutableStateOf(false) }
+    fun browse(name:String) {
+        table=name; search=""; sort=""; desc=false; page=0; mode="Browse"; status=""
+        sql="SELECT * FROM ${quoted(name)};"
+    }
     fun payload(action:String)=JSONObject().put("action",action).put("table",table)
     fun submit(p:JSONObject) {
         if(running)return
@@ -121,8 +140,15 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
     LaunchedEffect(s.revision){
         try {
             info=withContext(Dispatchers.IO){s.query(file,payload("overview"))}
-            if(table.isNotEmpty() && table !in info.getJSONArray("tables").strings())table=""
-        } catch(e:Exception){status=e.message.orEmpty()}
+            val available=info.getJSONArray("tables").strings()
+            if(firstLoad && mode=="Tables" && available.isNotEmpty()){
+                table=available.first(); mode="Browse"
+            } else if(table.isNotEmpty() && table !in available){
+                table=""; if(mode=="Browse" || mode=="Schema")mode="Tables"
+            }
+            firstLoad=false
+        } catch(e:CancellationException){throw e}
+        catch(e:Exception){status=e.message.orEmpty()}
     }
     LaunchedEffect(mode,table,page,search,sort,desc,s.revision){
         if(mode=="Browse" || mode=="Schema"){
@@ -152,12 +178,15 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
                     Hint(file.path)
                     Hint(android.text.format.Formatter.formatFileSize(s.app,file.length())+"  ·  "+DateFormat.getDateTimeInstance().format(Date(file.lastModified())))
                 }}
-                TextButton({s.ask("New table name"){name->statement("CREATE TABLE ${quoted(name)} (\n  id INTEGER PRIMARY KEY,\n  name TEXT\n);")}}){Text("+ Create table in SQL")}
+                if(!firstLoad && tables.isEmpty()) {
+                    Text("Create your first table",Modifier.padding(top=12.dp),fontWeight=FontWeight.Bold)
+                    Hint("Give it a name, review the suggested columns, then tap Execute in SQL.")
+                } else if(tables.isNotEmpty()) Hint("Choose a table to browse its records.")
+                TextButton({s.ask("New table name"){name->require(name.isNotBlank()){"Enter a table name"};statement("CREATE TABLE ${quoted(name)} (\n  id INTEGER PRIMARY KEY,\n  name TEXT\n);")}}){Text("+ Create table in SQL")}
             }
             itemsIndexed(tables){index,name->
                 Block {Tile(Icons.Outlined.TableChart,name,"${info.getJSONArray("counts").getLong(index)} rows"){
-                    table=name;search="";sort="";page=0;mode="Browse";status=""
-                    sql="SELECT * FROM ${quoted(name)};"
+                    browse(name)
                 }}
             }
         }
@@ -193,12 +222,23 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
                 if(data.optBoolean("more"))Hint("Previewing 100 rows. CSV export re-runs the read-only query.")
             } else {
                 Strip {
-                    Text(table,Modifier.padding(8.dp),fontWeight=FontWeight.Bold)
+                    Box {
+                        TextButton({chooseTable=true}) {
+                            Icon(Icons.Outlined.TableChart,null,Modifier.size(16.dp))
+                            Text(table,Modifier.padding(horizontal=4.dp))
+                            Icon(Icons.Outlined.ArrowDropDown,"Choose table")
+                        }
+                        DropdownMenu(chooseTable,{chooseTable=false}) {
+                            tables.forEach { name -> DropdownMenuItem({Text(name)},{
+                                chooseTable=false; browse(name)
+                            }) }
+                        }
+                    }
                     if(mode=="Browse"){
                         TextButton({record=-1},enabled=data.has("columns")){Text("+ Insert")}
-                        TextButton({if(page>0)page--},enabled=page>0){Text("‹")}
+                        IconButton({page--},enabled=page>0){Icon(Icons.Outlined.ChevronLeft,"Previous page")}
                         Text("Page ${page+1}")
-                        TextButton({page++},enabled=data.optBoolean("more")){Text("›")}
+                        IconButton({page++},enabled=data.optBoolean("more")){Icon(Icons.Outlined.ChevronRight,"Next page")}
                     } else {
                         TextButton({statement("ALTER TABLE ${quoted(table)} ADD COLUMN new_column TEXT;")}){Text("Add column")}
                         TextButton({s.ask("Rename table",table){statement("ALTER TABLE ${quoted(table)} RENAME TO ${quoted(it)};")}}){Text("Rename")}
@@ -209,6 +249,11 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
             }
             val names=data.optJSONArray("columns")?.strings().orEmpty()
             val rows=data.optJSONArray("rows")?:JSONArray()
+            if(mode=="Browse" && data.has("rows") && rows.length()==0) {
+                Hint(if(search.isBlank() && page==0)"No records yet. Tap Insert to add the first row."
+                     else "No records on this page. Try a different filter or return to the previous page.",
+                     Modifier.padding(horizontal=14.dp,vertical=6.dp))
+            }
             val ids=data.optJSONArray("ids")
             key(mode,table,data) {
                 Grid(names,rows,Modifier.weight(1f),if(mode=="Browse")sort else "",desc,

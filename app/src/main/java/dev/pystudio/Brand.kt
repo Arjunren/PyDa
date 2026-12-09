@@ -16,12 +16,22 @@ import kotlinx.coroutines.delay
 @Composable fun LaunchBrand(cold:Boolean, content:@Composable ()->Unit){
     var visible by remember{mutableStateOf(cold)}
     val reveal=remember{Animatable(0f)}
-    LaunchedEffect(Unit){if(cold){reveal.animateTo(1f,tween(460));delay(120);visible=false}}
+    val motion = android.animation.ValueAnimator.areAnimatorsEnabled()
+    LaunchedEffect(cold){if(cold){delay(3000);visible=false}}
+    LaunchedEffect(motion){if(motion) reveal.animateTo(1f,tween(950,easing=FastOutSlowInEasing)) else reveal.snapTo(1f)}
     if(!visible)content() else Box(Modifier.fillMaxSize().background(Color(0xff090e1b)),contentAlignment=Alignment.Center){
         Column(Modifier.graphicsLayer{alpha=reveal.value;scaleX=.86f+.14f*reveal.value;scaleY=scaleX},horizontalAlignment=Alignment.CenterHorizontally){
             Image(painterResource(R.drawable.pyda_icon),null,Modifier.size(104.dp))
             Text(androidx.compose.ui.res.stringResource(R.string.app_name),color=Color.White,fontSize=30.sp)
             Text("Python Development Anywhere",color=Color(0xffa5b6ca),fontSize=14.sp)
+            Spacer(Modifier.height(22.dp))
+            Box(Modifier.width(96.dp).height(3.dp).background(Color(0xff233347))) {
+                val sweep = remember { Animatable(if(motion) 0f else 1f) }
+                LaunchedEffect(motion) {
+                    if(motion) sweep.animateTo(1f,tween(2600,easing=LinearOutSlowInEasing)) else sweep.snapTo(1f)
+                }
+                Spacer(Modifier.fillMaxWidth(sweep.value).fillMaxHeight().background(Color(0xff60debd)))
+            }
         }
     }
 }

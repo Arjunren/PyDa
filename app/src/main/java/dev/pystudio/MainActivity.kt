@@ -37,7 +37,14 @@ class MainActivity : ComponentActivity() {
     private val studio by viewModels<Studio>()
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        setContent { LaunchBrand(state==null) { Workspace(studio) } }
+        val showSplash = state == null && !launched
+        launched = true
+        setContent { LaunchBrand(showSplash) { Workspace(studio) } }
+    }
+    private companion object { var launched = false }
+    override fun onStart() {
+        super.onStart()
+        studio.checkForUpdate()
     }
     override fun onStop() {
         studio.guard { studio.saveAll() }
@@ -179,7 +186,21 @@ val Page.icon: ImageVector get() = when(this) {
                     if(wide) NavigationRail(Modifier.verticalScroll(rememberScrollState())) {
                         Page.entries.forEach { p -> NavigationRailItem(s.page==p,{s.page=p},{Icon(p.icon,p.label)}) }
                     }
-                    Box(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f)) {
+                        s.updateTag?.let { tag ->
+                            Surface(color=colors.secondaryContainer) {
+                                Column(Modifier.fillMaxWidth().padding(horizontal=16.dp, vertical=6.dp)) {
+                                    Text("PyDa ${tag.removePrefix("v")} is available", fontWeight=FontWeight.Bold)
+                                    Row {
+                                        TextButton({s.guard {
+                                            s.app.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(RELEASE_PAGE)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                                        }}) { Text("View release") }
+                                        TextButton(s::deferUpdate) { Text("Remind me later") }
+                                    }
+                                }
+                            }
+                        }
                         Crossfade(s.page,label="Section") { page ->
                             when(page) {
                                 Page.Home -> Dashboard(s)
@@ -203,6 +224,7 @@ val Page.icon: ImageVector get() = when(this) {
                 }
             }
         }
+        if(s.welcome) Welcome(s)
         s.prompt?.let { prompt ->
             var input by remember(prompt){mutableStateOf(prompt.initial.orEmpty())}
             AlertDialog(onDismissRequest={s.prompt=null}, title={Text(prompt.title)},

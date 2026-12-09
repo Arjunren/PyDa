@@ -132,6 +132,29 @@ class Document(val file: File, initial: String) {
 data class Prompt(val title: String, val initial: String?, val action: (String) -> Unit)
 class Studio(val app: Application) : AndroidViewModel(app) {
     val prefs = app.getSharedPreferences("studio", Context.MODE_PRIVATE)
+    private fun needsWelcome(): Boolean {
+        if (!prefs.contains("welcomeComplete")) {
+            val existingWorkspace = app.filesDir.resolve("projects").listFiles().orEmpty().any { it.isDirectory }
+            prefs.edit().putBoolean("welcomeComplete", existingWorkspace).apply()
+        }
+        return !prefs.getBoolean("welcomeComplete", false)
+    }
+    var welcome by mutableStateOf(needsWelcome())
+    private val updates = ReleaseUpdates(app)
+    var updateTag by mutableStateOf<String?>(null)
+        private set
+    fun checkForUpdate() = viewModelScope.launch {
+        val installed = app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
+        withContext(Dispatchers.IO) {
+            try { updates.refresh() } catch (_: java.io.IOException) { }
+            catch (_: org.json.JSONException) { }
+        }
+        updateTag = updates.available(System.currentTimeMillis(), installed)
+    }
+    fun deferUpdate() {
+        updateTag?.let { updates.remindLater(it, System.currentTimeMillis()) }
+        updateTag = null
+    }
     val store = ProjectStore(app.filesDir.resolve("projects"))
     var root by mutableStateOf(store.base.entries().firstOrNull { it.name == prefs.getString("project","") }
         ?: store.base.entries().firstOrNull { it.isDirectory }

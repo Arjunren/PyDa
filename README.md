@@ -1,16 +1,18 @@
 # PyDa — Python Development Anywhere
 
-[PyDa website](https://arjunren.github.io/PyDev/) · [Download the Android APK](https://github.com/Arjunren/PyDev/releases/latest) · [Arjunrenvon on GitHub](https://github.com/Arjunren) · [MIT license](LICENSE)
+[PyDa website](https://arjunren.github.io/PyDa/) · [Download the Android APK](https://github.com/Arjunren/PyDa/releases/latest) · [Arjunrenvon on GitHub](https://github.com/Arjunren) · [MIT license](LICENSE)
 
 PyDa is a native mobile Python IDE. The editor, terminals, packages that have already been installed, Git history and SQLite manager work offline. The Android application includes CPython 3.14, autopep8 and SQLite in the APK.
 
 ## First run
 
 1. Open the latest release, expand **Assets**, and install the PyDa APK on a 64-bit ARM or x86-64 device running Android 8.0 or newer. Existing 0.2.0 users can install it as an update.
-2. Select **Open workspace** on the dashboard, or use **New project** and choose a template. The SQLite template creates a real database when run.
+2. On a fresh install of 0.4.0, choose a theme, editor font size and indentation in **Welcome to PyDa**, or tap **Skip setup** to use the defaults. Settings lets you change these later. On the dashboard, select **Open workspace** or use **New project** to choose a template.
 3. Open a Python file and press the green **Run** button. Output appears below the editor. Drag the separator to resize the terminal.
-4. Open **Data**, refresh, then select the database and table. Tap a column heading to sort or the pencil on a row to edit. The SQL tab executes one statement at a time. Transfer handles SQL files, CSV and backup copies.
+4. Open **Data** and select a project database to browse its first table. Use the table selector to switch tables, tap a column heading to sort, or use the pencil to edit a row. **Create database** starts an empty file. **Open database** imports a copy from your device. The SQL tab executes one statement at a time. Transfer handles SQL files, CSV and backup copies.
 5. Use **Projects** to import a folder through Android's system picker. Imports create private working copies. Export a ZIP to take your work off the device. Source ZIP exports omit installed dependencies, interpreter caches and Git metadata. A SQLite backup captures a consistent snapshot of an active database.
+
+From 0.4.0, opening PyDa online checks GitHub for a stable release at most once per day. **View release** opens the official download page. **Remind me later** snoozes that version for 24 hours. Local editing and execution work offline.
 
 ## Project tools
 
