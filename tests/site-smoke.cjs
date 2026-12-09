@@ -24,7 +24,13 @@ const repo = "https://github.com/Arjunren/PyDev";
         await page.screenshot({path:path.join(process.env.SCREEN_DIR,"landing-"+width+".png")});
       }
       assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),"smooth");
-      for (const target of ["features","preview","why"]) {
+      assert.equal(await page.locator("#updates dt").count(),4);
+      assert.match(await page.locator("#updates").innerText(),/Development preview/i);
+      assert.equal(await page.getByText("Online",{exact:true}).count(),0);
+      const updateQuestion=page.locator("details").filter({hasText:"How do updates work"});
+      await updateQuestion.locator("summary").click();
+      assert(await updateQuestion.locator("p").isVisible());
+      for (const target of ["updates","features","preview","why"]) {
         if(width<=680) {
           await page.locator(".menu").click();
           assert.equal(await page.locator(".menu").getAttribute("aria-expanded"),"true");

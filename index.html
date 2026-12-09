@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f8f5">
+<meta name="theme-color" content="#101b32">
 <title>PyDa — Python Development Anywhere</title>
 <meta name="description" content="An offline-first Python IDE for Android. Write and run Python, manage SQLite databases, debug scripts, and download PyDa from its official GitHub release.">
 <link rel="icon" type="image/png" href="site/assets/pyda.png">
@@ -16,19 +16,34 @@
 <header id="top"><div class="wrap bar">
 <a class="brand" href="#top" aria-label="PyDa home"><img src="site/assets/pyda.png" alt="" width="34" height="34">PyDa</a>
 <button class="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open navigation"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg></button>
-<nav id="nav" aria-label="Main navigation"><a href="#features">Features</a><a href="#preview">Preview</a><a href="#why">Why PyDa</a><a class="nav-download" href="https://github.com/Arjunren/PyDev/releases/latest">Download <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg></a></nav>
+<nav id="nav" aria-label="Main navigation"><a href="#updates">What’s new</a><a href="#features">Features</a><a href="#preview">Preview</a><a href="#why">Why PyDa</a><a class="nav-download" href="https://github.com/Arjunren/PyDev/releases/latest">Download <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg></a></nav>
 </div></header>
 <main id="main">
 <section class="hero wrap" aria-labelledby="hero-heading"><div class="hero-copy">
 <p class="eyebrow"><span class="mark"></span>Python Development Anywhere</p>
-<h1 id="hero-heading">Your Python IDE.<br><em>On Android.</em></h1>
-<p class="intro">PyDa puts a native Python runtime, a code editor, and a SQLite workbench on your phone. Build, test, and debug your projects offline.</p>
+<h1 id="hero-heading">Python development.<br><em>Anywhere.</em></h1>
+<p class="intro">Write a script, run it on Android, and inspect the SQLite records it creates. PyDa keeps your editor, terminals, and database together, even without a connection.</p>
 <div class="actions"><a class="button primary" href="https://github.com/Arjunren/PyDev/releases/latest"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg> Download PyDa</a><a class="button outline" href="#features">Explore features <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a></div>
 <p class="compat">Android 8.0+ <span>·</span> ARM64 &amp; x86-64 <span>·</span> MIT licensed</p>
-</div><figure class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-device"><img src="site/assets/editor.webp" alt="PyDa editor running a Python script with SQLite results in its terminal" width="1080" height="2340" fetchpriority="high"></div><figcaption><span class="live-dot"></span> PyDa on Android</figcaption></figure></section>
+</div><figure class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-output" aria-hidden="true"><img src="site/assets/terminal.webp" alt="" width="1080" height="2340"></div><div class="hero-device"><img src="site/assets/editor.webp" alt="PyDa editor running a Python script with SQLite results in its terminal" width="1080" height="2340" fetchpriority="high"></div></figure></section>
+<section class="update-band" id="updates" aria-labelledby="updates-heading">
+  <div class="wrap update-layout">
+    <div class="update-intro">
+      <p class="eyebrow">Development preview · 0.4.0</p>
+      <h2 id="updates-heading">What’s new<br>in PyDa.</h2>
+      <p>A closer look at the next Android build. Version 0.3.0 is the current public download.</p>
+    </div>
+    <dl class="update-list">
+      <div><dt>Set up your editor</dt><dd>Choose a theme, font size, and indentation on first launch. Skip setup to start coding immediately, or fine-tune everything later in Settings.</dd></div>
+      <div><dt>Open straight to your data</dt><dd>Create a database or open a copy from your device. Select a populated database to browse its first table, then switch tables without leaving the records view.</dd></div>
+      <div><dt>Hear about new releases</dt><dd>Once 0.4.0 is installed, PyDa can check GitHub once a day when a connection is available. Open the release notes or snooze the reminder for 24 hours.</dd></div>
+      <div><dt>A new launch animation</dt><dd>A three-second logo animation opens a cold start and respects reduced motion. Returning to an open workspace takes you straight back to your code.</dd></div>
+    </dl>
+  </div>
+</section>
 <section class="section features" id="features" aria-labelledby="feature-heading"><div class="wrap">
 <p class="eyebrow"><span class="mark"></span>Features</p><h2 id="feature-heading">Inside the workspace</h2>
-<div class="cards"><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg></span><h3>Write and refactor</h3><p>Keep files open in tabs, jump to definitions, and format Python with autopep8. File history keeps up to 30 saved revisions per path.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-term"/></svg></span><h3>Run side by side</h3><p>Start up to five independent terminals. Keep a REPL, a web server, and a test run active while you edit.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-db"/></svg></span><h3>Work with SQLite</h3><p>Browse and edit records, run SQL, and trace foreign keys in a relationship diagram. Scripts and the manager share the same database.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-test"/></svg></span><h3>Test and debug</h3><p>Run a unittest suite or rerun one case. Jump to a failing line, set breakpoints, step through code, and inspect local variables.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-git"/></svg></span><h3>Track and share</h3><p>Stage changes, commit locally, and inspect history. Connect a GitHub account to clone, pull, or push when you’re online.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-window"/></svg></span><h3>Preview localhost</h3><p>Start a local server and open its page inside PyDa. On a tablet, keep the server logs visible beside the preview.</p></article></div></div></section>
+<div class="cards"><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg></span><h3>Write and refactor</h3><p>Keep files open in tabs, jump to definitions, and format Python with autopep8. File history keeps up to 30 saved revisions per path.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-term"/></svg></span><h3>Run side by side</h3><p>Start up to five independent terminals. Keep a REPL, a web server, and a test run active while you edit.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-db"/></svg></span><h3>Work with SQLite</h3><p>Browse and edit records, run SQL, and trace foreign keys in a relationship diagram. Scripts and the manager share the same database.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-test"/></svg></span><h3>Test and debug</h3><p>Run a unittest suite or rerun one case. Jump to a failing line, set breakpoints, step through code, and inspect local variables.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-git"/></svg></span><h3>Track and share</h3><p>Stage changes, commit locally, and inspect history. Connect a GitHub account to clone repositories, pull changes, and push commits.</p></article><article class="card reveal"><span class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-window"/></svg></span><h3>Preview localhost</h3><p>Start a local server and open its page inside PyDa. On a tablet, keep the server logs visible beside the preview.</p></article></div></div></section>
 <section class="section wrap" id="preview" aria-labelledby="preview-heading"><div class="preview-block reveal"><div class="preview-copy">
 <p class="eyebrow"><span class="mark"></span>Application preview</p><h2 id="preview-heading">A closer look<br>at PyDa.</h2>
 <p>Follow a small field-notes project from Python source to terminal output and its SQLite database.</p>
@@ -40,6 +55,14 @@
 <article class="reveal"><h3>Keep coding offline</h3><p>Bundled CPython 3.14 runs from the first launch. Use installed packages, local Git history, and SQLite without signing in.</p></article>
 <article class="reveal"><h3>Give each project its own setup</h3><p>Select a compatible interpreter, install project packages, and save launch arguments and environment variables for your next run.</p></article>
 <article class="reveal"><h3>Move between phone and tablet</h3><p>Use compact navigation on a phone and wider panes on a tablet. Import a project folder or export its source as a ZIP.</p></article></div></section>
+<section class="wrap install-guide" aria-labelledby="install-heading">
+  <div><p class="eyebrow">Getting started</p><h2 id="install-heading">Before you install.</h2></div>
+  <div class="questions">
+    <details open><summary>Which file do I download?</summary><p>Open the GitHub release, expand Assets, and choose the file ending in .apk. Open it on an Android 8.0 or newer device with an ARM64 or x86-64 processor.</p></details>
+    <details><summary>Can I use PyDa without an account?</summary><p>Yes. Create a project, run the bundled Python interpreter, and work with SQLite locally. A connection is needed for remote repositories, cloud services, and new package downloads.</p></details>
+    <details><summary>How do updates work for 0.3.0 users?</summary><p>Check GitHub Releases for the next APK and install it over your current copy to keep your workspace. In-app release reminders start with version 0.4.0.</p></details>
+  </div>
+</section>
 <section class="wrap download" id="download" aria-labelledby="download-heading"><div><p class="eyebrow"><span class="mark"></span>Android download</p><h2 id="download-heading">Get PyDa.</h2><p>Open the latest release and choose the APK under Assets.</p></div><a class="button light" href="https://github.com/Arjunren/PyDev/releases/latest"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg> Download PyDa</a></section>
 </main><footer class="wrap"><a class="brand" href="#top"><img src="site/assets/pyda.png" alt="" width="28" height="28">PyDa</a><small>© 2026 Arjunrenvon</small><div><a href="https://github.com/Arjunren/PyDev">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a><a href="https://github.com/Arjunren/PyDev/releases/latest">Latest release <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a></div></footer>
 </body></html>
