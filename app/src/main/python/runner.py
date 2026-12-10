@@ -34,13 +34,43 @@ class Stream(io.TextIOBase):
 
 
 class Debugger(bdb.Bdb):
+    def __init__(self):
+        super().__init__()
+        self.watches = []
+        self.project = Path.cwd().resolve()
+
     def user_line(self, frame):
-        if not frame.f_code.co_filename.startswith(os.getcwd() + os.sep):
+        filename = Path(frame.f_code.co_filename)
+        if not filename.is_absolute() or not filename.resolve().is_relative_to(self.project):
             return self.set_step()
         import reprlib
         while True:
             print(f"Paused at {frame.f_code.co_filename}:{frame.f_lineno}")
-            cmd = input("debug [next/step/out/continue/locals/stack]> ")
+            for expression in self.watches:
+                try:
+                    print(expression, "=", reprlib.repr(eval(expression, frame.f_globals, frame.f_locals)))
+                except Exception as error:
+                    print(expression, ":", error)
+            cmd = input("debug [next/step/out/continue/locals/stack/watch EXPR/unwatch EXPR/break LINE if EXPR]> ")
+            if cmd.startswith("watch ") and cmd[6:] not in self.watches:
+                self.watches.append(cmd[6:])
+            if cmd.startswith("unwatch ") and cmd[8:] in self.watches:
+                self.watches.remove(cmd[8:])
+            if cmd.startswith("break "):
+                line, _, condition = cmd[6:].partition(" if ")
+                try:
+                    if condition:
+                        compile(condition, "<condition>", "eval")
+                    existing = self.get_breaks(str(filename), int(line))
+                    if existing:
+                        for bp in existing:
+                            bp.cond = condition or None
+                        error = None
+                    else:
+                        error = self.set_break(str(filename), int(line), cond=condition or None)
+                    print(error or "Breakpoint set")
+                except (ValueError, SyntaxError) as error:
+                    print(error)
             if cmd == "next":
                 return self.set_next(frame)
             if cmd == "step":

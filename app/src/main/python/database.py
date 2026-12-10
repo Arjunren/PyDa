@@ -59,6 +59,44 @@ def transfer(db, p, table):
 
 def dispatch(db, p):
     action = p["action"]
+    if action in ("migrationPreview","migrationApply"):
+        import re
+        import uuid
+        from difflib import unified_diff
+        sql = p["sql"].strip()
+        if not re.match(r"^(CREATE\s+(UNIQUE\s+)?(TABLE|INDEX)|ALTER\s+TABLE|DROP\s+(TABLE|INDEX))\b",sql,re.I):
+            raise ValueError("Enter one CREATE, ALTER or DROP statement for a table or index")
+        def schema(connection):
+            return [r[0]+"\n" for r in connection.execute("SELECT sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type,name")]
+        db.execute("BEGIN IMMEDIATE")
+        before = schema(db)
+        path = Path(db.execute("PRAGMA database_list").fetchone()[2])
+        with closing(sqlite3.connect(path)) as source, closing(sqlite3.connect(":memory:")) as trial:
+            source.backup(trial)
+            trial.execute("PRAGMA foreign_keys=ON")
+            trial.execute(sql)
+            diff = "".join(unified_diff(before,schema(trial),"current","proposed"))
+        if action=="migrationPreview":
+            return {"message":diff or "Schema is unchanged"}
+        if not diff or diff != p.get("preview"):
+            raise ValueError("Refresh the migration preview before applying")
+        backup = path.with_name(path.stem+"-before-"+uuid.uuid4().hex[:10]+".db")
+        with closing(sqlite3.connect(path)) as source, closing(sqlite3.connect(backup)) as dest:
+            source.backup(dest)
+        db.execute(sql)
+        return {"message":"Migration applied. Backup: "+backup.name}
+    if action=="plan":
+        import time
+        sql=p["sql"]
+        db.execute("PRAGMA query_only=ON")
+        plan=list(db.execute("EXPLAIN QUERY PLAN "+sql))
+        start=time.perf_counter()
+        cursor=db.execute(sql)
+        if not cursor.description:
+            raise ValueError("Enter a SELECT query")
+        count=len(cursor.fetchmany(100))
+        elapsed=(time.perf_counter()-start)*1000
+        return {"message":"\n".join(str(row[-1]) for row in plan)+f"\n{count} preview rows in {elapsed:.2f} ms"}
     name = p.get("table", "")
     table = quote(name)
     if action == "relations":

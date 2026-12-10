@@ -120,7 +120,8 @@ enum class Page(val label: String) {
     Home("Workspace"), Files("Projects"), Editor("Editor"), Terminal("Terminal"),
     Data("Databases"), Packages("Packages"), Cloud("Cloud connections"), Settings("Settings"), Tools("Developer tools"),
     Tests("Test runner"), History("File history"), Relations("Relationships"), Configs("Run configurations"),
-    Preview("Localhost preview"), GitHub("GitHub")
+    Preview("Localhost preview"), GitHub("GitHub"), Palette("Command palette"), Problems("Problems"),
+    Snapshots("Project snapshots"), Rename("Rename symbol"), Assistant("Local AI")
 }
 class Document(val file: File, initial: String) {
     var text by mutableStateOf(initial)
@@ -161,6 +162,7 @@ class Studio(val app: Application) : AndroidViewModel(app) {
         ?: store.create("Workspace", "print(\"Hello from PyDa!\")\n"))
     var folder by mutableStateOf(root)
     var page by mutableStateOf(Page.Home)
+    var aiContext by mutableStateOf("")
     var revision by mutableIntStateOf(0)
     var prompt by mutableStateOf<Prompt?>(null)
     var message by mutableStateOf("")
@@ -219,6 +221,7 @@ class Studio(val app: Application) : AndroidViewModel(app) {
     var githubAccount by mutableStateOf("")
     fun select(project: File) {
         if (root != project) {
+            aiContext=""
             saveAll()
             sessions.filter { it.busy }.forEach { it.stop("Project changed") }
             tabs.clear()
@@ -270,7 +273,7 @@ class Studio(val app: Application) : AndroidViewModel(app) {
     fun run(command: String, split: Boolean = false) = guard {
         saveAll()
         if (terminal.busy) terminal = sessions.firstOrNull { !it.busy } ?: run { addSession(); terminal }
-        terminal.send(root, command)
+        terminal.send(root, command,githubToken,githubAccount)
         if (split) panel = true else page = Page.Terminal
     }
     override fun onCleared() { sessions.forEach { it.stop() } }

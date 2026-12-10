@@ -35,6 +35,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 
 class MainActivity : ComponentActivity() {
     private val studio by viewModels<Studio>()
+    override fun dispatchKeyShortcutEvent(event:android.view.KeyEvent):Boolean {
+        if(event.isCtrlPressed && event.isShiftPressed && event.keyCode==android.view.KeyEvent.KEYCODE_P){
+            studio.page=Page.Palette
+            return true
+        }
+        return super.dispatchKeyShortcutEvent(event)
+    }
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val showSplash = state == null && !launched
@@ -80,6 +87,11 @@ val Page.icon: ImageVector get() = when(this) {
     Page.Configs -> Icons.Outlined.PlayCircle
     Page.Preview -> Icons.Outlined.Language
     Page.GitHub -> Icons.Outlined.Source
+    Page.Palette -> Icons.Outlined.Search
+    Page.Problems -> Icons.Outlined.Warning
+    Page.Snapshots -> Icons.Outlined.History
+    Page.Rename -> Icons.Outlined.Edit
+    Page.Assistant -> Icons.Outlined.Chat
 }
 @Composable fun Action(icon: ImageVector, name: String, click: () -> Unit) {
     IconButton(onClick=click, modifier=Modifier.size(42.dp)) { Icon(icon,name,Modifier.size(21.dp)) }
@@ -154,7 +166,11 @@ val Page.icon: ImageVector get() = when(this) {
         ModalNavigationDrawer(drawerState=drawer,gesturesEnabled=drawer.isOpen,drawerContent={
             ModalDrawerSheet(Modifier.width(290.dp)) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
-                    Text(androidx.compose.ui.res.stringResource(R.string.app_name),fontSize=24.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(14.dp))
+                    Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Image(androidx.compose.ui.res.painterResource(R.drawable.pyda_icon),null,Modifier.size(38.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text(androidx.compose.ui.res.stringResource(R.string.app_name),fontSize=24.sp,fontWeight=FontWeight.Bold)
+                    }
                     Page.entries.forEach { p ->
                         NavigationDrawerItem({Text(p.label)},s.page==p,{
                             s.page=p; scope.launch { drawer.close() }
@@ -175,6 +191,7 @@ val Page.icon: ImageVector get() = when(this) {
                             Text(s.root.name,color=colors.onSurfaceVariant,fontSize=12.sp,maxLines=1)
                         }
                         Action(Icons.Outlined.Settings,"Settings"){s.page=Page.Settings}
+                        Action(Icons.Outlined.Search,"Command palette"){s.page=Page.Palette}
                     }
                 },bottomBar={
                     if(!wide && !keyboard) NavigationBar(containerColor=colors.surface) {
@@ -218,6 +235,11 @@ val Page.icon: ImageVector get() = when(this) {
                                 Page.Configs -> ConfigPanel(s)
                                 Page.Preview -> PreviewPanel(s)
                                 Page.GitHub -> GitHubPanel(s)
+                                Page.Palette -> PalettePanel(s)
+                                Page.Problems -> ProblemsPanel(s)
+                                Page.Snapshots -> SnapshotPanel(s)
+                                Page.Rename -> RenamePanel(s)
+                                Page.Assistant -> AssistantPanel(s)
                             }
                         }
                     }

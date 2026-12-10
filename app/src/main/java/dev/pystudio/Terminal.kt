@@ -51,12 +51,19 @@ abstract class PythonWorker : Service() {
                 val root = msg.data.getString("root")!!
                 val command = msg.data.getString("text")!!
                 val release = msg.data.getString("runtime").orEmpty()
+                val gitToken = msg.data.getString("gitToken")
+                val gitAccount = msg.data.getString("gitAccount").orEmpty()
                 val channel = Bridge(sink)
                 bridge = channel
                 sink.binder.linkToDeath({ die() }, 0)
                 thread {
                     val status = try {
-                        if (release.isEmpty()) python(this).getModule("runner").callAttr("execute", root, command, channel).toInt()
+                        if (gitToken != null) {
+                            val result=python(this).getModule("gittools").callAttr("terminal",root,command,
+                                gitToken,gitAccount)
+                            channel.emit(result.toString()+"\n",false)
+                            0
+                        } else if (release.isEmpty()) python(this).getModule("runner").callAttr("execute", root, command, channel).toInt()
                         else RuntimeStore(this).execute(release,File(root),command,channel)
                     } catch (e: Throwable) {
                         channel.emit("\n${e.message}\n", true)
@@ -109,7 +116,11 @@ class Terminal(private val context: Context, val index: Int) {
         status = reason
         append("\n[$reason]\n")
     }
-    fun send(root: File, command: String) {
+    fun send(root: File, command: String, token:String="", account:String="") {
+        val git = command.trimStart().substringBefore(' ')=="git"
+        if(!busy && git && (Regex("github_pat_|gh[pousr]_").containsMatchIn(command) || "@" in command && "://" in command)){
+            append("Enter credentials in the GitHub panel.\n");return
+        }
         if (busy) {
             if (worker == null) return
             append(command + "\n")
@@ -140,6 +151,7 @@ class Terminal(private val context: Context, val index: Int) {
                     worker!!.send(packet(RUN, command).apply {
                         replyTo = receiver
                         data.putString("root", root.path)
+                        if(git){data.putString("gitToken",token);data.putString("gitAccount",account)}
                         data.putString("runtime",context.getSharedPreferences("studio",Context.MODE_PRIVATE)
                             .getString("runtime:" + root.path,""))
                     })

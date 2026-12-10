@@ -16,6 +16,18 @@ From 0.4.0, opening PyDa online checks GitHub for a stable release at most once 
 
 ## Project tools
 
+### Workspace tools in 0.5.0
+
+Open the command palette from the toolbar or press **Ctrl+Shift+P** to find files, projects, screens, tests, and saved run configurations. **Problems** checks project Python files and includes failures from the last test run. Tap a location to open it or **Explain** to ask the local assistant.
+
+**Project snapshots** save project files and SQLite backups outside the working tree. Select a snapshot to see changed paths, then restore a file or the listed changes. Restoring creates a recovery snapshot first. **Rename symbol** uses the Python editor cursor and shows Rope's cross-file diff before applying it.
+
+In a debug session, enter `break 12 if total > 5`, `watch total`, or `unwatch total`. In the database SQL tab, **Query plan** shows SQLite's access plan and time for up to 100 preview rows. **Preview migration** shows the schema changes for one table or index statement. Confirming the migration creates a backup alongside the project database.
+
+In a terminal, run `git help` to list the supported commands. Use `git add FILE` and `git commit -m "message"` to commit locally. For GitHub operations, sign in with your token in the GitHub panel, then use `git clone owner/repository`, `git pull`, or `git push`. Clone creates a sibling project. Remotes use the current branch and token from the active PyDa session.
+
+**Local AI** downloads an optional model directly from its publisher and verifies its SHA-256 hash. Choose Qwen3 1.7B, Qwen2.5-Coder 1.5B, 3B, or 7B. The 3B download displays its Qwen Research license. After download, prompts and generation stay on the device. Select code and use the editor's AI action, or enter a traceback in the assistant. Review a proposed file change before applying it. The APK includes the llama.cpp b6500 engine for ARM64 and x86-64. Generation speed and usable context depend on device memory and processor.
+
 Open the navigation drawer to access the following screens.
 
 | Screen | Workflow |

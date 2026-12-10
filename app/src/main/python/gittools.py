@@ -3,6 +3,42 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import re
 import tempfile
+import shlex
+import io
+
+
+def terminal(root, line, token="", account=""):
+    from dulwich.repo import Repo
+    from dulwich import porcelain
+    args = shlex.split(line)[1:]
+    if args in ([], ["help"], ["--help"]):
+        return "git init | status | diff | add FILE | commit -m MESSAGE | log | clone OWNER/REPO | pull [OWNER/REPO] | push [OWNER/REPO]"
+    op, *rest = args
+    if op in ("status", "init", "log") and not rest:
+        return command(root, {"status":"Status","init":"Init","log":"History"}[op])
+    if op == "add" and len(rest) == 1:
+        return command(root, "Stage", rest[0])
+    if op == "commit" and len(rest) == 2 and rest[0] == "-m":
+        user = account or "PyDa"
+        return command(root, "Commit", rest[1], f"{user} <{user}@users.noreply.github.com>")
+    if op == "diff" and rest in ([], ["--cached"]):
+        stream = io.BytesIO()
+        porcelain.diff(root, staged=bool(rest), outstream=stream)
+        return stream.getvalue().decode(errors="replace") or "No changes"
+    if op in ("clone", "pull", "push") and len(rest) <= 1:
+        if rest:
+            remote = rest[0]
+        elif op == "clone":
+            raise ValueError("Specify owner/repository")
+        else:
+            with Repo(root) as repo:
+                remote = repo.get_config().get((b"remote", b"origin"), b"url").decode()
+        name = remote.removeprefix("https://github.com/").removesuffix(".git")
+        if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+",name):
+            raise ValueError("Use a GitHub owner/repository or HTTPS URL")
+        target = Path(root).parent / name.split("/")[1] if op=="clone" else root
+        return github(target,op.capitalize(),name,token)
+    raise ValueError("Unsupported arguments. Run git help.")
 
 
 def github(root, operation, repository, token):

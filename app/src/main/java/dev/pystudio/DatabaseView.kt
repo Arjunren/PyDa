@@ -103,6 +103,7 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
     var record by remember {mutableIntStateOf(-2)}
     var status by remember {mutableStateOf("")}
     var running by remember {mutableStateOf(false)}
+    var migration by remember(sql){mutableStateOf("")}
     val clipboard=LocalClipboardManager.current
     val tables=info.optJSONArray("tables")?.strings().orEmpty()
     var chooseTable by remember { mutableStateOf(false) }
@@ -170,6 +171,10 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
     }
     if(status.isNotBlank())Text(status,Modifier.padding(horizontal=14.dp).heightIn(max=84.dp).verticalScroll(rememberScrollState()),
         fontSize=13.sp,color=colors.primary)
+    if(migration.isNotEmpty()) AlertDialog(onDismissRequest={migration=""},title={Text("Migration preview")},
+        text={Text(migration,Modifier.verticalScroll(rememberScrollState()),fontFamily=mono)},
+        confirmButton={TextButton({submit(payload("migrationApply").put("sql",sql).put("preview",migration));migration=""}){Text("Back up and apply")}},
+        dismissButton={TextButton({migration=""}){Text("Cancel")}})
     when(mode) {
         "Tables" -> LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             item {
@@ -207,6 +212,13 @@ fun Studio.query(file:File, payload:JSONObject):JSONObject =
             if(mode=="SQL"){
                 NativeCode(s,sql,true,Modifier.fillMaxWidth().heightIn(min=84.dp,max=180.dp).weight(.45f).background(colors.surface)){sql=it}
                 Strip {
+                    TextButton({submit(payload("plan").put("sql",sql))},enabled=!running){Text("Query plan")}
+                    TextButton({
+                        val draft=sql
+                        s.work({s.query(file,payload("migrationPreview").put("sql",draft))}){
+                            if(sql==draft)migration=it.getString("message")
+                        }
+                    },enabled=!running && sql.isNotBlank()){Text("Preview migration")}
                     Button({submit(payload("sql").put("sql",sql))},enabled=!running && sql.isNotBlank()){Text("Execute")}
                     Box {
                         TextButton({history=true}){Text("History (${queries.length()})")}

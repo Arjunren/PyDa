@@ -26,6 +26,13 @@ class Commands(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("'a': '9'", result.stdout)
 
+    def test_conditional_breakpoint_and_watch(self):
+        (self.root / "example.py").write_text("for n in range(3):\n    value=n*n\n")
+        result=self.command("debug example.py","break 2 if n == 2\nwatch n\ncontinue\ncontinue\n")
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn("n = 2",result.stdout)
+        self.assertNotIn("n = 1",result.stdout)
+
     def test_unsupported(self):
         result = self.command("ls -la")
         self.assertNotEqual(result.returncode, 0)

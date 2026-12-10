@@ -142,6 +142,12 @@ import androidx.compose.foundation.text.selection.SelectionContainer
                     if(d.text==snapshot) {view?.text?.replace(0,snapshot.length,it);d.text=it}
                 }
             }
+            Action(Page.Assistant.icon,"Ask about selected code"){
+                val start=view?.selectionStart?:0
+                val end=view?.selectionEnd?:start
+                s.aiContext=if(start>=0 && end>start)"Explain this code:\n"+snapshot.substring(start,end).take(3000) else ""
+                s.page=Page.Assistant
+            }
             Action(Icons.Outlined.Adjust,"Toggle breakpoint"){
                 if(!d.breaks.remove(number))d.breaks.add(number)
             }
@@ -209,7 +215,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
     var menu by remember {mutableStateOf(false)}
     fun submit()=s.guard {
         if(!t.busy)s.saveAll()
-        t.send(s.root,t.draft);t.draft=""
+        t.send(s.root,t.draft,s.githubToken,s.githubAccount);t.draft=""
     }
     Column(Modifier.fillMaxSize().background(colors.background)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
@@ -237,12 +243,12 @@ import androidx.compose.foundation.text.selection.SelectionContainer
             val scroll=rememberScrollState()
             LaunchedEffect(t.output,scroll.maxValue){scroll.scrollTo(scroll.maxValue)}
             Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal=13.dp)){
-                if(t.output.isEmpty())Hint("Python and pip commands only. Each session runs in its own process.")
+                if(t.output.isEmpty())Hint("Run Python, pip or Git commands. Enter git help for supported Git operations.")
                 else SelectionContainer {Text(t.output,fontFamily=mono,fontSize=13.sp,lineHeight=19.sp)}
             }
         }
         if(!t.busy) Strip {
-            val choices=(t.history+listOf("python main.py","python","python --version","pip list","python -m http.server 8000 --bind 127.0.0.1")).distinct()
+            val choices=(t.history+listOf("python main.py","python","python --version","git help","git status","pip list","python -m http.server 8000 --bind 127.0.0.1")).distinct()
             choices.filter{it.startsWith(t.draft,true)}.take(8).forEach{cmd->
                 Text(cmd,Modifier.clickable{t.draft=cmd}.padding(horizontal=10.dp,vertical=6.dp),color=colors.primary,fontFamily=mono,fontSize=12.sp)
             }

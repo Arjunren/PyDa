@@ -79,6 +79,38 @@ class WorkspaceUiTest {
         }
     }
 
+    @Test fun paletteAndTerminalGit() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var studio:Studio
+            lateinit var original:File
+            lateinit var project:File
+            scenario.onActivity {
+                studio=ViewModelProvider(it)[Studio::class.java]
+                studio.welcome=false
+                original=studio.root
+                project=studio.store.create("Palette-"+System.nanoTime(),"broken = (\n")
+                studio.select(project)
+                studio.run("git init")
+            }
+            try{
+                val deadline=SystemClock.elapsedRealtime()+15000
+                var ready=false
+                while(!ready && SystemClock.elapsedRealtime()<deadline){
+                    scenario.onActivity{ready=studio.terminal.status=="Exit 0"}
+                    SystemClock.sleep(100)
+                }
+                assertTrue("Terminal git init failed",ready && project.resolve(".git").isDirectory)
+                tap("Command palette");find("Find commands, projects or files")
+                scenario.onActivity{studio.page=Page.Problems}
+                find("1 problem");tap("main.py · 1")
+                scenario.onActivity{assertTrue(studio.active?.file?.name=="main.py")}
+            }finally{
+                scenario.onActivity{studio.sessions.forEach{it.stop()};studio.select(original)}
+                project.deleteRecursively()
+            }
+        }
+    }
+
     @Test fun projectToolsAndLoopbackPreview() {
         val scenario=ActivityScenario.launch(MainActivity::class.java)
         lateinit var studio:Studio
